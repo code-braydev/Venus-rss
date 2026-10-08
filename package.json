@@ -1,0 +1,48 @@
+{
+  "name": "venus-rss",
+  "version": "1.0.0",
+  "description": "Fast, elegant and universal RSS/Atom/JSON feed builder, parser, and discoverer for JavaScript/TypeScript with batch support.",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "test": "vitest run"
+  },
+  "keywords": [
+    "rss",
+    "atom",
+    "json-feed",
+    "feed",
+    "parser",
+    "builder",
+    "generator",
+    "discover",
+    "podcast",
+    "venus"
+  ],
+  "author": "braydev",
+  "license": "MIT",
+  "dependencies": {
+    "fast-xml-parser": "^5.7.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "tsup": "^8.5.1",
+    "typescript": "^5.8.0",
+    "vitest": "^3.0.0"
+  }
+}
