@@ -1,4 +1,8 @@
-# venus-rss
+# @braydev/venus-rss
+
+[![npm](https://img.shields.io/npm/v/@braydev/venus-rss)](https://www.npmjs.com/package/@braydev/venus-rss)
+[![CI](https://github.com/code-braydev/venus-rss/actions/workflows/ci.yml/badge.svg)](https://github.com/code-braydev/venus-rss/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 > **Fast, elegant, and universal RSS/Atom/JSON feed builder, parser, and discoverer with batch fetching support.**
 
@@ -21,11 +25,11 @@ Designed for Node.js, Bun, Deno, and browser/Edge runtimes. Independent, lightwe
 ## 📦 Installation
 
 ```bash
-npm install venus-rss
+npm install @braydev/venus-rss
 # or
-pnpm add venus-rss
+pnpm add @braydev/venus-rss
 # or
-bun add venus-rss
+bun add @braydev/venus-rss
 ```
 
 ---
@@ -35,7 +39,7 @@ bun add venus-rss
 ### 1. Fetching a Feed (`getRss`)
 
 ```ts
-import { getRss } from "venus-rss";
+import { getRss } from "@braydev/venus-rss";
 
 // Fetch and parse a single feed
 const feed = await getRss("https://news.ycombinator.com/rss");
@@ -53,7 +57,7 @@ for (const item of feed.items) {
 Fetch multiple feeds in parallel with controlled concurrency and error resilience:
 
 ```ts
-import { getRss } from "venus-rss";
+import { getRss } from "@braydev/venus-rss";
 
 const batch = await getRss([
   "https://blog.rust-lang.org/feed.xml",
@@ -89,7 +93,7 @@ for (const res of batch.results) {
 When you already have XML or JSON in memory (from a local file, database, or API response):
 
 ```ts
-import { parse } from "venus-rss";
+import { parse } from "@braydev/venus-rss";
 
 const xml = `<?xml version="1.0"?>
 <rss version="2.0">
@@ -109,7 +113,7 @@ console.log(feed.items[0].title); // "Article 1"
 ```
 
 #### Smart Media & Image Extraction
-`venus-rss` automatically inspects:
+`@braydev/venus-rss` automatically inspects:
 1. Enclosures (`<enclosure url="..." type="image/...">`)
 2. Media RSS (`<media:thumbnail>` and `<media:content>`)
 3. iTunes podcast image (`<itunes:image href="...">`)
@@ -127,7 +131,7 @@ console.log(item.image); // "https://example.com/cover.jpg"
 Generate valid feeds in RSS 2.0, Atom 1.0, and JSON Feed 1.1:
 
 ```ts
-import { build } from "venus-rss";
+import { build } from "@braydev/venus-rss";
 
 const feed = build({
   title: "My Tech Blog",
@@ -172,7 +176,7 @@ const jsonFeed = feed.toJson();  // JSON Feed 1.1
 Find feed URLs automatically from a website or HTML string:
 
 ```ts
-import { discover } from "venus-rss";
+import { discover } from "@braydev/venus-rss";
 
 // From a website URL:
 const feeds = await discover("https://midu.dev");
@@ -185,7 +189,7 @@ const feeds = await discover("https://midu.dev");
 const localFeeds = await discover(htmlString, { baseUrl: "https://example.com" });
 
 // Synchronous variant for HTML you already have:
-import { discoverFromHtml } from "venus-rss";
+import { discoverFromHtml } from "@braydev/venus-rss";
 const sync = discoverFromHtml(htmlString, "https://example.com");
 ```
 
@@ -193,10 +197,10 @@ const sync = discoverFromHtml(htmlString, "https://example.com");
 
 ### 6. Using with `@braydev/venus`
 
-`venus-rss` has no HTTP client of its own (it uses native `fetch`). If you already use [`@braydev/venus`](https://github.com/code-braydev/venus-lib) for interceptors, retries, base URLs or metrics, plug it in with `venusFetcher`. It is duck-typed, so `@braydev/venus` is **not** a dependency of this package:
+`@braydev/venus-rss` has no HTTP client of its own (it uses native `fetch`). If you already use [`@braydev/venus`](https://github.com/code-braydev/venus-lib) for interceptors, retries, base URLs or metrics, plug it in with `venusFetcher`. It is duck-typed, so `@braydev/venus` is **not** a dependency of this package:
 
 ```ts
-import { getRss, discover, venusFetcher } from "venus-rss";
+import { getRss, discover, venusFetcher } from "@braydev/venus-rss";
 import { venus } from "@braydev/venus";
 
 const fetcher = venusFetcher(venus); // or venusFetcher(createClient({ ... }))
@@ -212,7 +216,7 @@ const feeds = await discover("https://private-blog.com", { fetcher });
 Every failure throws a `FeedError` with a stable `code`. In batch mode, errors are collected in `errors` / `results` instead of thrown.
 
 ```ts
-import { getRss, FeedError } from "venus-rss";
+import { getRss, FeedError } from "@braydev/venus-rss";
 
 try {
   await getRss("https://example.com/feed.xml", { timeout: 5000 });
@@ -239,7 +243,7 @@ try {
 
 RSS support was removed from `@braydev/venus` 3.0. Differences from the old helper:
 
-| `@braydev/venus` 2.x | `venus-rss` |
+| `@braydev/venus` 2.x | `@braydev/venus-rss` |
 | --- | --- |
 | Returned `{ ok, data, error, errorCode }`, never threw | Returns the feed and **throws** `FeedError` (use `try/catch`) |
 | `rssMode: "lenient"` | `mode: "lenient"` |
@@ -253,6 +257,16 @@ RSS support was removed from `@braydev/venus` 3.0. Differences from the old help
 + const feed = await getRss("https://example.com/rss.xml");
 + console.log(feed.items);
 ```
+
+---
+
+## 🤝 Contributing
+
+Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and our [Code of Conduct](CODE_OF_CONDUCT.md).
+
+## 🔒 Security
+
+Please report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
 
 ---
 

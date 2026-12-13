@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22, 24]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run test:coverage
+      - run: npm run build
+
+  # The test toolchain needs Node 20+, so on 18 only the built package is exercised.
+  node18:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 18
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Smoke test ESM and CJS
+        run: |
+          node --input-type=module -e "import { parse } from './dist/index.js'; if (parse('<rss><channel><title>ok</title></channel></rss>').title !== 'ok') process.exit(1)"
+          node -e "const { parse } = require('./dist/index.cjs'); if (parse('<rss><channel><title>ok</title></channel></rss>').title !== 'ok') process.exit(1)"
+
+  # Single required status check for branch protection.
+  ci:
+    if: always()
+    needs: [test, node18]
+    runs-on: ubuntu-latest
+    steps:
+      - name: All jobs succeeded
+        run: test "${{ needs.test.result }}" = success && test "${{ needs.node18.result }}" = success

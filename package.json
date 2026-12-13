@@ -1,5 +1,5 @@
 {
-  "name": "venus-rss",
+  "name": "@braydev/venus-rss",
   "version": "1.0.0",
   "description": "Fast, elegant and universal RSS/Atom/JSON feed builder, parser, and discoverer for JavaScript/TypeScript with batch support.",
   "type": "module",
@@ -16,7 +16,8 @@
   "files": [
     "dist",
     "README.md",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "LICENSE"
   ],
   "scripts": {
     "build": "tsup",
@@ -37,9 +38,11 @@
     "generator",
     "discover",
     "podcast",
-    "venus"
+    "venus",
+    "jsonfeed",
+    "rdf"
   ],
-  "author": "braydev",
+  "author": "BrayDev (https://github.com/code-braydev)",
   "license": "MIT",
   "dependencies": {
     "fast-xml-parser": "^5.7.1"
@@ -62,5 +65,9 @@
   "bugs": {
     "url": "https://github.com/code-braydev/venus-rss/issues"
   },
-  "homepage": "https://github.com/code-braydev/venus-rss#readme"
+  "homepage": "https://github.com/code-braydev/venus-rss#readme",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
 }

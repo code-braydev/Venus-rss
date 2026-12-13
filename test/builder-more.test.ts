@@ -81,7 +81,7 @@ describe("builder round-trips", () => {
     expect(xml).toContain("<icon>https://x.test/fav.ico</icon>");
     expect(xml).toContain("<rights>(c)</rights>");
     expect(xml).toContain('rel="self" type="application/atom+xml"');
-    expect(xml).toContain("<generator>venus-rss</generator>");
+    expect(xml).toContain("<generator>@braydev/venus-rss</generator>");
 
     const parsed = parseFeed(xml);
     expect(parsed.icon).toBe("https://x.test/fav.ico");
