@@ -1,5 +1,6 @@
+import { FeedError } from "./errors.js";
 import type { CustomFetcher, DiscoveredFeed } from "./types.js";
-import { resolveUrl } from "./utils.js";
+import { decodeEntities, resolveUrl } from "./utils.js";
 
 const LINK_TAG_REGEX = /<link\b([^>]*)\/?>/gi;
 const ATTR_REGEX = /([a-zA-Z:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g;
@@ -21,7 +22,8 @@ function detectFeedType(mimeType: string): "rss" | "atom" | "json" | null {
   const lower = mimeType.toLowerCase();
   if (lower.includes("rss")) return "rss";
   if (lower.includes("atom")) return "atom";
-  if (lower.includes("json")) return "json";
+  // Only JSON Feed; plain `application/json` / oEmbed links are not feeds.
+  if (lower.includes("feed+json")) return "json";
   return null;
 }
 
@@ -48,14 +50,14 @@ export function discoverFromHtml(html: string, baseUrl?: string): DiscoveredFeed
     if (!href) continue;
 
     // Must be rel="alternate" and recognized feed MIME type
-    if (rel === "alternate") {
+    if (rel.split(/\s+/).includes("alternate")) {
       const feedType = detectFeedType(type);
       if (feedType) {
         const fullUrl = resolveUrl(href, baseUrl);
         if (!seenUrls.has(fullUrl)) {
           seenUrls.add(fullUrl);
           feeds.push({
-            title: attrs["title"]?.trim(),
+            title: attrs["title"] ? decodeEntities(attrs["title"].trim()) : undefined,
             url: fullUrl,
             type: feedType,
           });
@@ -80,22 +82,39 @@ export async function discoverFeeds(
   if (input.startsWith("http://") || input.startsWith("https://")) {
     const fetchFn = options.fetcher ?? (globalThis.fetch as CustomFetcher);
     if (!fetchFn) {
-      throw new Error("No fetch implementation available in current runtime.");
+      throw new FeedError("NETWORK_ERROR", "No fetch implementation available in current runtime.", { url: input });
     }
 
-    const response = await fetchFn(input, {
-      headers: {
-        Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-      },
-    });
-
-    const isOk = "ok" in response ? response.ok : false;
-    if (!isOk) {
-      const status = "status" in response ? response.status : "unknown";
-      throw new Error(`Failed to fetch URL for discovery: status ${status}`);
+    let response: Awaited<ReturnType<CustomFetcher>>;
+    try {
+      response = await fetchFn(input, {
+        headers: {
+          Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        },
+      });
+    } catch (err) {
+      if (err instanceof FeedError) throw err;
+      throw new FeedError(
+        "NETWORK_ERROR",
+        `Network error fetching "${input}": ${err instanceof Error ? err.message : String(err)}`,
+        { url: input, cause: err },
+      );
     }
 
-    const html = typeof response.text === "function" ? await response.text() : String(response);
+    if (!response.ok) {
+      throw new FeedError(
+        "HTTP_ERROR",
+        `Failed to fetch URL for discovery: status ${response.status}`,
+        { url: input, status: response.status },
+      );
+    }
+
+    const html =
+      typeof (response as { text?: unknown }).text === "function"
+        ? await (response as Response).text()
+        : typeof (response as { data?: unknown }).data === "string"
+          ? (response as { data: string }).data
+          : "";
     return discoverFromHtml(html, options.baseUrl ?? input);
   }
 

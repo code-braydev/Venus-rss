@@ -102,3 +102,34 @@ export async function mapConcurrent<T, R>(
   await Promise.all(workers);
   return results;
 }
+
+const NAMED_ENTITIES: Record<string, string> = {
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+  nbsp: "\u00a0",
+  raquo: "\u00bb",
+  laquo: "\u00ab",
+  hellip: "\u2026",
+  ndash: "\u2013",
+  mdash: "\u2014",
+  rsquo: "\u2019",
+  lsquo: "\u2018",
+  rdquo: "\u201d",
+  ldquo: "\u201c",
+};
+
+/**
+ * Decodes numeric and the most common named HTML entities (unknown ones are kept as-is).
+ */
+export function decodeEntities(str: string): string {
+  return str.replace(/&(?:#(\d+)|#x([0-9a-f]+)|([a-z]+));/gi, (match, dec, hex, name) => {
+    if (dec || hex) {
+      const code = dec ? parseInt(dec, 10) : parseInt(hex, 16);
+      return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : match;
+    }
+    return NAMED_ENTITIES[String(name).toLowerCase()] ?? match;
+  });
+}

@@ -42,7 +42,7 @@ export class FeedBuilder {
 
     const lines: string[] = [
       '<?xml version="1.0" encoding="utf-8"?>',
-      '<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:atom="http://www.w3.org/2005/Atom">',
+      '<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">',
       "  <channel>",
       `    <title>${escapeXml(title)}</title>`,
       `    <link>${escapeXml(link)}</link>`,
@@ -104,6 +104,10 @@ export class FeedBuilder {
         const encType = item.enclosure.type ?? "application/octet-stream";
         const encLen = item.enclosure.length ?? 0;
         lines.push(`      <enclosure url="${escapeXml(item.enclosure.url)}" length="${encLen}" type="${escapeXml(encType)}"/>`);
+      }
+
+      if (item.image) {
+        lines.push(`      <media:content url="${escapeXml(item.image)}" medium="image"/>`);
       }
 
       lines.push("    </item>");
@@ -193,6 +197,10 @@ export class FeedBuilder {
         const encType = item.enclosure.type ?? "application/octet-stream";
         const encLen = item.enclosure.length ? ` length="${item.enclosure.length}"` : "";
         lines.push(`    <link rel="enclosure" href="${escapeXml(item.enclosure.url)}" type="${escapeXml(encType)}"${encLen}/>`);
+      }
+
+      if (item.image && !item.enclosure?.url) {
+        lines.push(`    <link rel="enclosure" href="${escapeXml(item.image)}" type="image/*"/>`);
       }
 
       lines.push("  </entry>");

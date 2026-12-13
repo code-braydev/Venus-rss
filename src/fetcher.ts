@@ -1,3 +1,4 @@
+import { FeedError } from "./errors.js";
 import { parseFeed } from "./parser.js";
 import type {
   BatchFeedResult,
@@ -13,6 +14,8 @@ import { mapConcurrent, parseDate } from "./utils.js";
 const DEFAULT_ACCEPT =
   "application/rss+xml, application/atom+xml, application/xml, text/xml, application/json, text/plain;q=0.9, */*;q=0.8";
 
+const DEFAULT_TIMEOUT = 15000;
+
 /**
  * Fetches a single feed and parses it.
  */
@@ -20,9 +23,16 @@ async function fetchSingleFeed(
   url: string,
   options: FetchFeedOptions = {},
 ): Promise<FeedChannel> {
-  const fetchFn = options.fetcher ?? (globalThis.fetch as CustomFetcher);
+  const fetchFn = options.fetcher ?? (globalThis.fetch as CustomFetcher | undefined);
   if (!fetchFn) {
-    throw new Error("No fetch implementation available in current runtime.");
+    throw new FeedError("NETWORK_ERROR", "No fetch implementation available in current runtime.", { url });
+  }
+
+  if (options.signal?.aborted) {
+    throw new FeedError("ABORTED", `Feed request to "${url}" was aborted.`, {
+      url,
+      cause: options.signal.reason,
+    });
   }
 
   const headers = new Headers(options.headers);
@@ -30,41 +40,65 @@ async function fetchSingleFeed(
     headers.set("Accept", DEFAULT_ACCEPT);
   }
 
-  // Handle timeout & abort signal
+  const timeout = options.timeout ?? DEFAULT_TIMEOUT;
   const controller = new AbortController();
+  let timedOut = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
 
-  if (options.timeout && options.timeout > 0) {
+  if (timeout > 0) {
     timer = setTimeout(() => {
-      controller.abort(new Error(`Feed request timed out after ${options.timeout}ms`));
-    }, options.timeout);
+      timedOut = true;
+      controller.abort();
+    }, timeout);
   }
 
-  if (options.signal) {
-    options.signal.addEventListener("abort", () => {
-      controller.abort(options.signal?.reason);
-    });
-  }
+  const onExternalAbort = () => controller.abort(options.signal?.reason);
+  options.signal?.addEventListener("abort", onExternalAbort, { once: true });
 
   try {
-    const response = await fetchFn(url, {
-      headers,
-      signal: controller.signal,
-    });
+    let response: Awaited<ReturnType<CustomFetcher>>;
+    try {
+      response = await fetchFn(url, { headers, signal: controller.signal });
+    } catch (err) {
+      if (timedOut) {
+        throw new FeedError("TIMEOUT", `Feed request to "${url}" timed out after ${timeout}ms.`, { url, cause: err });
+      }
+      if (controller.signal.aborted) {
+        throw new FeedError("ABORTED", `Feed request to "${url}" was aborted.`, { url, cause: err });
+      }
+      if (err instanceof FeedError) throw err;
+      throw new FeedError(
+        "NETWORK_ERROR",
+        `Network error fetching "${url}": ${err instanceof Error ? err.message : String(err)}`,
+        { url, cause: err },
+      );
+    }
 
-    const isOk = "ok" in response ? response.ok : false;
-    if (!isOk) {
-      const status = "status" in response ? response.status : "unknown";
-      throw new Error(`Failed to fetch feed at "${url}": HTTP status ${status}`);
+    if (!response.ok) {
+      throw new FeedError(
+        "HTTP_ERROR",
+        `Failed to fetch feed at "${url}": HTTP status ${response.status}`,
+        { url, status: response.status },
+      );
     }
 
     let textContent: string;
     if (typeof (response as { text?: unknown }).text === "function") {
       textContent = await (response as Response).text();
-    } else if ("data" in response && typeof (response as { data: unknown }).data === "string") {
+    } else if (typeof (response as { data?: unknown }).data === "string") {
       textContent = (response as { data: string }).data;
     } else {
-      throw new Error(`Unable to read text response from "${url}".`);
+      throw new FeedError("EMPTY_BODY", `Unable to read text response from "${url}".`, {
+        url,
+        status: response.status,
+      });
+    }
+
+    if (!textContent.trim()) {
+      throw new FeedError("EMPTY_BODY", `Empty response body from "${url}".`, {
+        url,
+        status: response.status,
+      });
     }
 
     const feed = parseFeed(textContent, {
@@ -72,15 +106,14 @@ async function fetchSingleFeed(
       includeRaw: options.includeRaw,
     });
 
-    if (!feed.link && !feed.feedUrl) {
+    if (!feed.feedUrl) {
       feed.feedUrl = url;
     }
 
     return feed;
   } finally {
-    if (timer) {
-      clearTimeout(timer);
-    }
+    if (timer) clearTimeout(timer);
+    options.signal?.removeEventListener("abort", onExternalAbort);
   }
 }
 
@@ -129,12 +162,17 @@ export async function getMultipleRss(
 
   let mergedItems: FeedItem[] | undefined;
   if (options.merge) {
-    mergedItems = feeds.flatMap((f) => f.items);
-    mergedItems.sort((a, b) => {
-      const dateA = parseDate(a.pubDate)?.getTime() ?? 0;
-      const dateB = parseDate(b.pubDate)?.getTime() ?? 0;
-      return dateB - dateA; // newest first
-    });
+    mergedItems = feeds
+      .flatMap((f) => f.items)
+      .map((item, index) => ({ item, index, time: parseDate(item.pubDate)?.getTime() }))
+      .sort((a, b) => {
+        // Newest first; undated items go last, original order preserved.
+        if (a.time === undefined && b.time === undefined) return a.index - b.index;
+        if (a.time === undefined) return 1;
+        if (b.time === undefined) return -1;
+        return b.time - a.time || a.index - b.index;
+      })
+      .map((entry) => entry.item);
   }
 
   return {

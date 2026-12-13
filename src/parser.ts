@@ -1,5 +1,7 @@
 import { XMLParser } from "fast-xml-parser";
+import { FeedError } from "./errors.js";
 import type {
+  FeedAuthor,
   FeedChannel,
   FeedItem,
   FeedMediaContent,
@@ -59,6 +61,52 @@ function numberAttr(value: unknown, name: string = "length"): number | undefined
   }
   const parsed = Number(raw);
   return Number.isFinite(parsed) ? parsed : undefined;
+}
+
+function categoriesOf(node: XmlNode): string[] | undefined {
+  const list = asArray(node.category)
+    .map((category) => textOf((category as XmlNode)?.["@_term"] ?? category))
+    .filter((value): value is string => Boolean(value));
+  return list.length > 0 ? list : undefined;
+}
+
+function dateOf(raw: string | undefined): Date | string | undefined {
+  return parseDate(raw) ?? raw;
+}
+
+function authorOf(value: unknown): FeedAuthor | undefined {
+  const name = textOf((value as XmlNode | undefined)?.name ?? value);
+  if (!name) return undefined;
+  const node = (typeof value === "object" && value ? value : {}) as XmlNode;
+  return {
+    name,
+    email: textOf(node.email),
+    url: textOf(node.uri),
+  };
+}
+
+function atomAuthors(node: XmlNode): FeedAuthor[] | undefined {
+  const list = asArray(node.author)
+    .map(authorOf)
+    .filter((a): a is FeedAuthor => Boolean(a));
+  return list.length > 0 ? list : undefined;
+}
+
+function atomRelLink(node: XmlNode, rel: string, key = "link"): string | undefined {
+  const match = asArray(node[key]).find(
+    (link) => link && typeof link === "object" && attrOf(link, "rel") === rel,
+  );
+  return match ? attrOf(match, "href") : undefined;
+}
+
+function rssChannelAuthor(channel: XmlNode): FeedAuthor | undefined {
+  const name = textOf(channel["itunes:author"]);
+  if (name) return { name };
+  const editor = textOf(channel.managingEditor);
+  if (!editor) return undefined;
+  // "email@host (Name)" is the RSS 2.0 convention.
+  const match = editor.match(/^(.*?)\s*\((.+)\)$/);
+  return match ? { name: match[2], email: match[1] || undefined } : { name: editor };
 }
 
 function parseEnclosure(node: XmlNode): FeedItem["enclosure"] {
@@ -213,17 +261,12 @@ function atomLinkOf(node: XmlNode): string | undefined {
 function parseRssItems(channel: XmlNode, includeRaw?: boolean): FeedItem[] {
   return asArray(channel.item).map((entry) => {
     const node = (entry ?? {}) as XmlNode;
-    const categories = asArray(node.category)
-      .map((category) => textOf(category))
-      .filter((value): value is string => Boolean(value));
-
     const description = textOf(node.description);
     const content = textOf(node["content:encoded"]) ?? textOf(node.content);
     const enclosure = parseEnclosure(node);
     const media = parseMedia(node);
     const itunes = parseItunes(node);
-    const rawPubDate = textOf(node.pubDate);
-    const pubDate = parseDate(rawPubDate) ?? rawPubDate;
+    const pubDate = dateOf(textOf(node.pubDate) ?? textOf(node["dc:date"]));
 
     return {
       title: textOf(node.title) ?? "Untitled",
@@ -233,7 +276,7 @@ function parseRssItems(channel: XmlNode, includeRaw?: boolean): FeedItem[] {
       content,
       pubDate,
       author: textOf(node.author) ?? textOf(node["dc:creator"]) ?? textOf(node["itunes:author"]),
-      categories: categories.length > 0 ? categories : undefined,
+      categories: categoriesOf(node),
       enclosure,
       media,
       itunes,
@@ -246,10 +289,6 @@ function parseRssItems(channel: XmlNode, includeRaw?: boolean): FeedItem[] {
 function parseAtomItems(feed: XmlNode, includeRaw?: boolean): FeedItem[] {
   return asArray(feed.entry).map((entry) => {
     const node = (entry ?? {}) as XmlNode;
-    const categories = asArray(node.category)
-      .map((category) => textOf((category as XmlNode)?.["@_term"] ?? category))
-      .filter((value): value is string => Boolean(value));
-
     const description = textOf(node.summary);
     const content = textOf(node.content);
     const enclosure = parseAtomEnclosure(node) ?? parseEnclosure(node);
@@ -257,8 +296,9 @@ function parseAtomItems(feed: XmlNode, includeRaw?: boolean): FeedItem[] {
     const itunes = parseItunes(node);
     const rawUpdated = textOf(node.updated);
     const rawPublished = textOf(node.published);
-    const pubDate = parseDate(rawPublished ?? rawUpdated) ?? (rawPublished ?? rawUpdated);
-    const updated = parseDate(rawUpdated) ?? rawUpdated;
+    const pubDate = dateOf(rawPublished ?? rawUpdated);
+    const updated = dateOf(rawUpdated);
+    const authors = atomAuthors(node);
 
     return {
       title: textOf(node.title) ?? "Untitled",
@@ -268,8 +308,9 @@ function parseAtomItems(feed: XmlNode, includeRaw?: boolean): FeedItem[] {
       content,
       pubDate,
       updated,
-      author: textOf((node.author as XmlNode)?.name ?? node.author),
-      categories: categories.length > 0 ? categories : undefined,
+      author: authors?.map((a) => a.name).join(", "),
+      authors,
+      categories: categoriesOf(node),
       enclosure,
       media,
       itunes,
@@ -286,17 +327,13 @@ function flattenItemsFromUnknown(node: XmlNode, includeRaw?: boolean): FeedItem[
 
   return rawItems.map((entry) => {
     const item = (entry ?? {}) as XmlNode;
-    const categories = asArray(item.category)
-      .map((category) => textOf((category as XmlNode)?.["@_term"] ?? category))
-      .filter((value): value is string => Boolean(value));
-
     const description = textOf(item.description) ?? textOf(item.summary);
     const content = textOf(item["content:encoded"]) ?? textOf(item.content);
     const enclosure = parseEnclosure(item) ?? parseAtomEnclosure(item);
     const media = parseMedia(item);
     const itunes = parseItunes(item);
     const rawDate = textOf(item.pubDate) ?? textOf(item.updated) ?? textOf(item.published);
-    const pubDate = parseDate(rawDate) ?? rawDate;
+    const pubDate = dateOf(rawDate);
 
     return {
       title: textOf(item.title) ?? "Untitled",
@@ -306,7 +343,7 @@ function flattenItemsFromUnknown(node: XmlNode, includeRaw?: boolean): FeedItem[
       content,
       pubDate,
       author: textOf(item.author) ?? textOf(item["dc:creator"]),
-      categories: categories.length > 0 ? categories : undefined,
+      categories: categoriesOf(item),
       enclosure,
       media,
       itunes,
@@ -331,9 +368,10 @@ function findBestRoot(document: XmlNode): XmlNode {
     return ((rdf.channel as XmlNode | undefined) ?? rdf) as XmlNode;
   }
 
-  const firstObject = Object.values(document).find(
-    (value) => value && typeof value === "object",
-  );
+  // Skip the XML declaration / processing instructions (keys starting with "?").
+  const firstObject = Object.entries(document).find(
+    ([key, value]) => !key.startsWith("?") && value && typeof value === "object",
+  )?.[1];
 
   return (firstObject as XmlNode | undefined) ?? document;
 }
@@ -381,11 +419,14 @@ function parseJsonFeed(content: string, includeRaw?: boolean): FeedChannel | nul
           }
         }
 
-        const authors = Array.isArray(item.authors)
-          ? item.authors.map((a: { name?: string }) => a?.name).filter(Boolean).join(", ")
-          : (typeof (item.author as { name?: string })?.name === "string"
-            ? (item.author as { name: string }).name
-            : undefined);
+        const rawAuthors: unknown[] = Array.isArray(item.authors)
+          ? item.authors
+          : item.author
+            ? [item.author]
+            : [];
+        const authors: FeedAuthor[] = rawAuthors
+          .filter((a): a is { name: string; url?: string } => typeof (a as { name?: unknown })?.name === "string")
+          .map((a) => ({ name: a.name, url: typeof a.url === "string" ? a.url : undefined }));
 
         return {
           title: typeof item.title === "string" ? item.title : "Untitled",
@@ -395,7 +436,8 @@ function parseJsonFeed(content: string, includeRaw?: boolean): FeedChannel | nul
           content: typeof item.content_html === "string" ? item.content_html : (typeof item.content_text === "string" ? item.content_text : undefined),
           pubDate: parseDate(rawDate) ?? rawDate,
           updated: parseDate(rawModified) ?? rawModified,
-          author: authors,
+          author: authors.length > 0 ? authors.map((a) => a.name).join(", ") : undefined,
+          authors: authors.length > 0 ? authors : undefined,
           image: typeof item.image === "string" ? item.image : (typeof item.banner_image === "string" ? item.banner_image : undefined),
           categories: Array.isArray(item.tags) ? item.tags.filter((t): t is string => typeof t === "string") : undefined,
           enclosure,
@@ -424,7 +466,7 @@ function parseJsonFeed(content: string, includeRaw?: boolean): FeedChannel | nul
  */
 export function parseFeed(content: string, options: ParseOptions = {}): FeedChannel {
   if (typeof content !== "string" || !content.trim()) {
-    throw new Error("Invalid feed: content is empty or not a string.");
+    throw new FeedError("EMPTY_BODY", "Invalid feed: content is empty or not a string.");
   }
 
   const mode = options.mode ?? "strict";
@@ -443,21 +485,23 @@ export function parseFeed(content: string, options: ParseOptions = {}): FeedChan
     ignoreAttributes: false,
     attributeNamePrefix: "@_",
     trimValues: true,
-    parseTagValue: true,
+    parseTagValue: false,
+    htmlEntities: true,
   });
 
   let document: XmlNode;
   try {
     document = parser.parse(content) as XmlNode;
   } catch (err) {
-    if (mode === "strict") {
-      throw new Error(`Failed to parse XML: ${err instanceof Error ? err.message : String(err)}`);
-    }
-    throw err;
+    throw new FeedError(
+      "PARSE_ERROR",
+      `Failed to parse XML: ${err instanceof Error ? err.message : String(err)}`,
+      { cause: err },
+    );
   }
 
   if (!document || typeof document !== "object") {
-    throw new Error("Invalid feed: Parsed XML document is empty.");
+    throw new FeedError("PARSE_ERROR", "Invalid feed: parsed XML document is empty.");
   }
 
   // 3. RSS 2.0 / 0.9x
@@ -472,8 +516,12 @@ export function parseFeed(content: string, options: ParseOptions = {}): FeedChan
       link: textOf(channel.link),
       language: textOf(channel.language),
       copyright: textOf(channel.copyright),
-      updatedAt: parseDate(rawDate) ?? rawDate,
-      image: textOf(((channel.image as XmlNode) ?? {}).url),
+      updatedAt: dateOf(rawDate),
+      image:
+        textOf(((channel.image as XmlNode) ?? {}).url) ??
+        attrOf(channel["itunes:image"], "href"),
+      feedUrl: atomRelLink(channel, "self", "atom:link"),
+      author: rssChannelAuthor(channel),
       items: parseRssItems(channel, options.includeRaw),
       ...(options.includeRaw ? { raw: document } : {}),
     };
@@ -490,7 +538,7 @@ export function parseFeed(content: string, options: ParseOptions = {}): FeedChan
       title: textOf(channel.title) ?? "Untitled Feed",
       description: textOf(channel.description),
       link: textOf(channel.link),
-      updatedAt: parseDate(rawDate) ?? rawDate,
+      updatedAt: dateOf(rawDate),
       items: parseRssItems(rdf, options.includeRaw),
       ...(options.includeRaw ? { raw: document } : {}),
     };
@@ -508,9 +556,11 @@ export function parseFeed(content: string, options: ParseOptions = {}): FeedChan
       link: atomLinkOf(feed),
       language: textOf(feed["@_xml:lang"]),
       copyright: textOf(feed.rights),
-      updatedAt: parseDate(rawUpdated) ?? rawUpdated,
+      updatedAt: dateOf(rawUpdated),
       image: textOf(feed.logo),
       icon: textOf(feed.icon),
+      feedUrl: atomRelLink(feed, "self"),
+      author: atomAuthors(feed)?.[0],
       items: parseAtomItems(feed, options.includeRaw),
       ...(options.includeRaw ? { raw: document } : {}),
     };
@@ -521,7 +571,7 @@ export function parseFeed(content: string, options: ParseOptions = {}): FeedChan
     return parseLenientFeed(document, options.includeRaw);
   }
 
-  throw new Error("Unsupported feed format. Expected valid RSS, Atom, RDF or JSON Feed.");
+  throw new FeedError("UNSUPPORTED_FORMAT", "Unsupported feed format. Expected valid RSS, Atom, RDF or JSON Feed.");
 }
 
 /** Alias for parseFeed */
