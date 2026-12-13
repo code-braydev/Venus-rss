@@ -2,7 +2,7 @@
 
 > **Fast, elegant, and universal RSS/Atom/JSON feed builder, parser, and discoverer with batch fetching support.**
 
-Designed for Node.js, Bun, Deno, and browser/Edge runtimes. Independent, lightweight (~30 KB uncompressed, ~8 KB gzipped), with zero HTTP dependencies and TypeScript-first types.
+Designed for Node.js, Bun, Deno, and browser/Edge runtimes. Independent, lightweight (~35 KB unminified), with zero HTTP dependencies and TypeScript-first types.
 
 ---
 
@@ -48,7 +48,7 @@ for (const item of feed.items) {
 
 ---
 
-### 2. Batch Fetching / Múltiples Feeds en un solo llamado
+### 2. Batch Fetching (multiple feeds in one call)
 
 Fetch multiple feeds in parallel with controlled concurrency and error resilience:
 
@@ -181,30 +181,77 @@ const feeds = await discover("https://midu.dev");
 //   { title: "Atom Feed", url: "https://midu.dev/atom.xml", type: "atom" }
 // ]
 
-// Or from an HTML string:
-const localFeeds = discover(htmlString, { baseUrl: "https://example.com" });
+// Or from an HTML string (async, no request is made):
+const localFeeds = await discover(htmlString, { baseUrl: "https://example.com" });
+
+// Synchronous variant for HTML you already have:
+import { discoverFromHtml } from "venus-rss";
+const sync = discoverFromHtml(htmlString, "https://example.com");
 ```
 
 ---
 
 ### 6. Using with `@braydev/venus`
 
-If your project already uses `@braydev/venus` for advanced HTTP operations (interceptors, custom retry policies, base URLs), simply pass it via `fetcher`:
+`venus-rss` has no HTTP client of its own (it uses native `fetch`). If you already use [`@braydev/venus`](https://github.com/code-braydev/venus-lib) for interceptors, retries, base URLs or metrics, plug it in with `venusFetcher`. It is duck-typed, so `@braydev/venus` is **not** a dependency of this package:
 
 ```ts
-import { getRss } from "venus-rss";
-import { get } from "@braydev/venus";
+import { getRss, discover, venusFetcher } from "venus-rss";
+import { venus } from "@braydev/venus";
 
-const feed = await getRss("https://private-blog.com/feed.xml", {
-  fetcher: async (url, init) => {
-    const res = await get(url, { headers: init?.headers as any });
-    return {
-      ok: res.ok,
-      status: res.status,
-      text: async () => res.data as string,
-    };
-  },
-});
+const fetcher = venusFetcher(venus); // or venusFetcher(createClient({ ... }))
+
+const feed = await getRss("https://private-blog.com/feed.xml", { fetcher });
+const feeds = await discover("https://private-blog.com", { fetcher });
+```
+
+---
+
+### 7. Error handling (`FeedError`)
+
+Every failure throws a `FeedError` with a stable `code`. In batch mode, errors are collected in `errors` / `results` instead of thrown.
+
+```ts
+import { getRss, FeedError } from "venus-rss";
+
+try {
+  await getRss("https://example.com/feed.xml", { timeout: 5000 });
+} catch (err) {
+  if (err instanceof FeedError) {
+    console.error(err.code, err.status, err.url);
+  }
+}
+```
+
+| Code | When |
+| --- | --- |
+| `HTTP_ERROR` | Non-2xx response (`err.status` is set) |
+| `TIMEOUT` | Request exceeded `timeout` (default **15000 ms**, `0` disables it) |
+| `ABORTED` | The `signal` you passed was aborted |
+| `NETWORK_ERROR` | The request failed (DNS, connection, no `fetch` available) |
+| `EMPTY_BODY` | The response had no readable text |
+| `PARSE_ERROR` | The XML could not be parsed |
+| `UNSUPPORTED_FORMAT` | The document is not RSS, Atom, RDF or JSON Feed (`mode: "strict"`) |
+
+---
+
+### 8. Migrating from `@braydev/venus` 2.x `getRss`
+
+RSS support was removed from `@braydev/venus` 3.0. Differences from the old helper:
+
+| `@braydev/venus` 2.x | `venus-rss` |
+| --- | --- |
+| Returned `{ ok, data, error, errorCode }`, never threw | Returns the feed and **throws** `FeedError` (use `try/catch`) |
+| `rssMode: "lenient"` | `mode: "lenient"` |
+| `feed.sourceType` | `feed.type` (`"rss" \| "atom" \| "json"`) |
+| `VenusRssFeed` / `VenusRssItem` | `FeedChannel` / `FeedItem` |
+| Only RSS 2.0 and Atom | Also RSS 1.0 (RDF) and JSON Feed, plus `build()` and `discover()` |
+
+```diff
+- const { data, ok } = await getRss("https://example.com/rss.xml");
+- if (ok) console.log(data.items);
++ const feed = await getRss("https://example.com/rss.xml");
++ console.log(feed.items);
 ```
 
 ---
