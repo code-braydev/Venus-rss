@@ -38,7 +38,7 @@ export class FeedBuilder {
   public toRss2(): string {
     const { title, link, description, language, copyright, image, feedLinks } = this.options;
     const updated = this.options.updated ?? new Date();
-    const generator = this.options.generator ?? "venus-rss";
+    const generator = this.options.generator ?? "@braydev/venus-rss";
 
     const lines: string[] = [
       '<?xml version="1.0" encoding="utf-8"?>',
@@ -125,7 +125,7 @@ export class FeedBuilder {
     const { title, link, description, id, copyright, image, favicon, feedLinks, author } = this.options;
     const feedId = id ?? link;
     const updated = this.options.updated ?? new Date();
-    const generator = this.options.generator ?? "venus-rss";
+    const generator = this.options.generator ?? "@braydev/venus-rss";
 
     const lines: string[] = [
       '<?xml version="1.0" encoding="utf-8"?>',

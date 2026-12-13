@@ -1,5 +1,5 @@
 /**
- * venus-rss: Fast, elegant and universal RSS/Atom/JSON feed builder,
+ * @braydev/venus-rss: Fast, elegant and universal RSS/Atom/JSON feed builder,
  * parser, and discoverer with batch fetching support.
  */
 

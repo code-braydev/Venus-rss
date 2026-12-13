@@ -1,5 +1,5 @@
 /**
- * Stable error codes thrown by venus-rss.
+ * Stable error codes thrown by @braydev/venus-rss.
  */
 export type FeedErrorCode =
   | "HTTP_ERROR"
@@ -17,7 +17,7 @@ export interface FeedErrorOptions {
 }
 
 /**
- * Typed error thrown by every venus-rss operation.
+ * Typed error thrown by every @braydev/venus-rss operation.
  */
 export class FeedError extends Error {
   readonly code: FeedErrorCode;
