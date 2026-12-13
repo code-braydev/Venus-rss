@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:wfw="http://wellformedweb.org/CommentAPI/">
+  <channel>
+    <title>Dev Blog &amp; Tutorials</title>
+    <link>https://devblog.example.com</link>
+    <description>Weekly posts about web dev</description>
+    <language>es-ES</language>
+    <copyright>© 2026 Dev Blog</copyright>
+    <lastBuildDate>Thu, 15 Oct 2026 08:00:00 GMT</lastBuildDate>
+    <image>
+      <url>https://devblog.example.com/logo.png</url>
+      <title>Dev Blog &amp; Tutorials</title>
+      <link>https://devblog.example.com</link>
+    </image>
+    <item>
+      <title>Cómo usar &amp; escapar entidades &lt; correctamente &gt;</title>
+      <link>https://devblog.example.com/post/1</link>
+      <guid isPermaLink="false">post-1-guid</guid>
+      <pubDate>Wed, 14 Oct 2026 09:30:00 GMT</pubDate>
+      <dc:creator>Brayan</dc:creator>
+      <category>JavaScript</category>
+      <category>Tutorial</category>
+      <description><![CDATA[<p>Resumen con <strong>HTML</strong></p><img src="https://devblog.example.com/img/1.jpg" alt="cover"/>]]></description>
+      <content:encoded><![CDATA[<p>Contenido completo del post con <em>formato</em>.</p>]]></content:encoded>
+    </item>
+    <item>
+      <title>Post sin fecha válida</title>
+      <link>https://devblog.example.com/post/2</link>
+      <guid isPermaLink="true">https://devblog.example.com/post/2</guid>
+      <pubDate>not-a-real-date</pubDate>
+      <description>Short teaser</description>
+    </item>
+  </channel>
+</rss>

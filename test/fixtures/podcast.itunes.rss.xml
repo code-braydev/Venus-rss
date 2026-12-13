@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>The Code Cast</title>
+    <link>https://podcast.example.com</link>
+    <description>Conversations about software</description>
+    <language>en-US</language>
+    <copyright>© 2026 The Code Cast</copyright>
+    <atom:link href="https://podcast.example.com/rss.xml" rel="self" type="application/rss+xml"/>
+    <itunes:author>The Code Cast</itunes:author>
+    <itunes:summary>A weekly podcast about programming</itunes:summary>
+    <itunes:owner>
+      <itunes:name>Host Team</itunes:name>
+      <itunes:email>host@podcast.example.com</itunes:email>
+    </itunes:owner>
+    <itunes:image href="https://podcast.example.com/cover.jpg"/>
+    <itunes:category text="Technology"/>
+    <image>
+      <url>https://podcast.example.com/cover.jpg</url>
+      <title>The Code Cast</title>
+      <link>https://podcast.example.com</link>
+    </image>
+    <item>
+      <title>Episode 12: Deep dive into XML parsing</title>
+      <link>https://podcast.example.com/ep/12</link>
+      <guid isPermaLink="false">cast-ep-12</guid>
+      <pubDate>Tue, 13 Oct 2026 06:00:00 GMT</pubDate>
+      <description>All about parsers, SAX vs DOM and more.</description>
+      <itunes:author>Guest Dev</itunes:author>
+      <itunes:subtitle>XML parsing deep dive</itunes:subtitle>
+      <itunes:summary>All about parsers, SAX vs DOM and more.</itunes:summary>
+      <itunes:duration>01:02:33</itunes:duration>
+      <itunes:episode>12</itunes:episode>
+      <itunes:season>2</itunes:season>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:explicit>false</itunes:explicit>
+      <itunes:image href="https://podcast.example.com/ep12.jpg"/>
+      <enclosure url="https://podcast.example.com/audio/ep12.mp3" length="98765432" type="audio/mpeg"/>
+      <media:content url="https://podcast.example.com/audio/ep12.mp3" type="audio/mpeg" medium="audio" fileSize="98765432"/>
+      <media:thumbnail url="https://podcast.example.com/ep12-thumb.jpg" width="1400" height="1400"/>
+    </item>
+    <item>
+      <title>Episode 11: Feeds everywhere</title>
+      <link>https://podcast.example.com/ep/11</link>
+      <guid isPermaLink="false">cast-ep-11</guid>
+      <pubDate>Tue, 06 Oct 2026 06:00:00 GMT</pubDate>
+      <itunes:duration>2700</itunes:duration>
+      <itunes:episode>11</itunes:episode>
+      <itunes:season>2</itunes:season>
+      <itunes:explicit>clean</itunes:explicit>
+      <enclosure url="https://podcast.example.com/audio/ep11.mp3" length="55555555" type="audio/mpeg"/>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,52 @@
+{
+  "version": "https://jsonfeed.org/version/1.1",
+  "title": "Daring Fireball",
+  "home_page_url": "https://daringfireball.net/",
+  "feed_url": "https://daringfireball.net/feeds/json",
+  "description": "Gruber's take on tech",
+  "user_url": "https://daringfireball.net/about/",
+  "icon": "https://daringfireball.net/images/gravatar.png",
+  "favicon": "https://daringfireball.net/images/favicon.ico",
+  "authors": [
+    { "name": "John Gruber", "url": "https://daringfireball.net/about/" }
+  ],
+  "language": "en-US",
+  "items": [
+    {
+      "id": "https://daringfireball.net/2026/10/the_new_macbook.html",
+      "url": "https://daringfireball.net/2026/10/the_new_macbook.html",
+      "external_url": "https://example.com/related",
+      "title": "The New MacBook",
+      "content_html": "<p>The new MacBook is <strong>fast</strong>. <img src=\"https://daringfireball.net/mediar/2026/10/macbook.jpg\"></p>",
+      "summary": "A quick take on the new MacBook.",
+      "date_published": "2026-10-14T15:30:00-04:00",
+      "date_modified": "2026-10-14T16:00:00-04:00",
+      "authors": [
+        { "name": "John Gruber" }
+      ],
+      "tags": ["apple", "macbook"],
+      "image": "https://daringfireball.net/mediar/2026/10/macbook_hero.jpg",
+      "banner_image": "https://daringfireball.net/mediar/2026/10/macbook_banner.jpg",
+      "attachments": [
+        {
+          "url": "https://daringfireball.net/pdfs/the_new_macbook.pdf",
+          "mime_type": "application/pdf",
+          "size_in_bytes": 123456,
+          "title": "PDF version"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "url": "https://daringfireball.net/2026/10/short_note.html",
+      "title": "Short Note",
+      "content_text": "Just a plain text note with no HTML.",
+      "date_published": "2026-10-13T09:00:00-04:00"
+    },
+    {
+      "id": "untitled-entry-3",
+      "url": "https://daringfireball.net/2026/10/untitled.html",
+      "content_html": "<p>An entry without a title.</p>"
+    }
+  ]
+}

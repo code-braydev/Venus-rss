@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<customFeed xmlns:media="http://search.yahoo.com/mrss/">
+  <channelTitle>Custom Broken CMS</channelTitle>
+  <title>Custom Broken CMS</title>
+  <subtitle>Not a real RSS document</subtitle>
+  <updated>2026-10-12T00:00:00Z</updated>
+  <entry>
+    <title>Custom Entry 1</title>
+    <link>https://custom.example.com/1</link>
+    <summary>Summary of custom entry</summary>
+    <published>2026-10-12T00:00:00Z</published>
+    <category term="custom"/>
+    <media:thumbnail url="https://custom.example.com/t1.jpg"/>
+  </entry>
+  <entry>
+    <title>Custom Entry 2</title>
+    <link>https://custom.example.com/2</link>
+    <content>Plain content here</content>
+  </entry>
+</customFeed>
