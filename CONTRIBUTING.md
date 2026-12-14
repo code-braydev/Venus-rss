@@ -7,8 +7,8 @@ Thanks for helping improve `@braydev/venus-rss`.
 Development needs Node.js 20.19+ or 22.12+ (the published package supports Node 18+).
 
 ```bash
-git clone https://github.com/code-braydev/venus-rss.git
-cd venus-rss
+git clone https://github.com/code-braydev/Venus-rss.git
+cd Venus-rss
 npm ci
 ```
 
@@ -26,6 +26,19 @@ npm ci
 3. Use [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, ...).
 4. Add user-facing changes to `CHANGELOG.md`.
 5. Open a pull request against `main`. CI must pass before it can be merged.
+
+## Releasing (maintainers)
+
+1. In a pull request, bump `version` in `package.json` (`npm version X.Y.Z --no-git-tag-version`) and add a `## [X.Y.Z]` section to `CHANGELOG.md`.
+2. Merge it into `main`.
+3. Tag that commit and push the tag:
+
+   ```bash
+   git switch main && git pull
+   git tag vX.Y.Z && git push origin vX.Y.Z
+   ```
+
+The `Release` workflow publishes to npm with Trusted Publishing and creates the GitHub release from the changelog section. Pushing commits never publishes anything.
 
 ## Reporting bugs
 

@@ -60,14 +60,13 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/code-braydev/venus-rss.git"
+    "url": "git+https://github.com/code-braydev/Venus-rss.git"
   },
   "bugs": {
-    "url": "https://github.com/code-braydev/venus-rss/issues"
+    "url": "https://github.com/code-braydev/Venus-rss/issues"
   },
-  "homepage": "https://github.com/code-braydev/venus-rss#readme",
+  "homepage": "https://github.com/code-braydev/Venus-rss#readme",
   "publishConfig": {
-    "access": "public",
-    "provenance": true
+    "access": "public"
   }
 }
