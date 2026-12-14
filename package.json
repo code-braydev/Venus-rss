@@ -45,7 +45,7 @@
   "author": "BrayDev (https://github.com/code-braydev)",
   "license": "MIT",
   "dependencies": {
-    "fast-xml-parser": "^5.7.1"
+    "fast-xml-parser": "^5.12.1"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
