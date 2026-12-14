@@ -21,11 +21,11 @@ npm ci
 
 ## Pull requests
 
-1. Fork and create a branch from `main`.
+1. Fork and create a branch from `dev`.
 2. Add tests for behavior changes. Parser bugs are easiest to fix with a small fixture in `test/fixtures/`.
 3. Use [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, ...).
 4. Add user-facing changes to `CHANGELOG.md`.
-5. Open a pull request against `main`. CI must pass before it can be merged.
+5. Open a pull request against `dev`. `main` only receives release-ready code and requires CI to pass.
 
 ## Releasing (maintainers)
 
