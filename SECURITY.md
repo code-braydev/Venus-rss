@@ -8,7 +8,7 @@
 
 ## Reporting a vulnerability
 
-Please do **not** open a public issue. Use GitHub's [private vulnerability reporting](https://github.com/code-braydev/venus-rss/security/advisories/new) and include the affected version, steps to reproduce and the impact you see.
+Please do **not** open a public issue. Use GitHub's [private vulnerability reporting](https://github.com/code-braydev/Venus-rss/security/advisories/new) and include the affected version, steps to reproduce and the impact you see.
 
 ## Scope notes
 

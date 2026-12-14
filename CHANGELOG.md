@@ -20,4 +20,4 @@ First release. The RSS/Atom support that used to live in `@braydev/venus` (remov
 - HTML entities (`&#8217;`, `&amp;`, ...) are decoded.
 - Failures throw instead of returning `{ ok: false }`. See the migration table in the README.
 
-[1.0.0]: https://github.com/code-braydev/venus-rss/releases/tag/v1.0.0
+[1.0.0]: https://github.com/code-braydev/Venus-rss/releases/tag/v1.0.0
