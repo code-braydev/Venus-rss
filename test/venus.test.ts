@@ -55,6 +55,20 @@ describe("venusFetcher", () => {
     await expect(discover("https://x.test", { fetcher })).rejects.toMatchObject({ code });
   });
 
+  it("tells exhausted network retries apart from an exhausted HTTP 503", async () => {
+    const failWith = (data: unknown) =>
+      venusFetcher({
+        get: async () => ({ ok: false, status: 503, errorCode: "RETRY_EXHAUSTED", data }),
+      });
+    await expect(getRss("https://x.test", { fetcher: failWith(null) })).rejects.toMatchObject({
+      code: "NETWORK_ERROR",
+    });
+    await expect(getRss("https://x.test", { fetcher: failWith("unavailable") })).rejects.toMatchObject({
+      code: "HTTP_ERROR",
+      status: 503,
+    });
+  });
+
   it("reports TIMEOUT when the getRss timeout aborts a Venus request", async () => {
     const fetcher = venusFetcher({
       get: (_url, config) =>
