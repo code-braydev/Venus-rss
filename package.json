@@ -70,7 +70,7 @@
   "bugs": {
     "url": "https://github.com/code-braydev/Venus-rss/issues"
   },
-  "homepage": "https://github.com/code-braydev/Venus-rss#readme",
+  "homepage": "https://venusrss.braydev.xyz",
   "publishConfig": {
     "access": "public"
   }
