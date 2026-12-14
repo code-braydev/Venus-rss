@@ -39,7 +39,9 @@ export function venusFetcher(client: VenusLikeClient): CustomFetcher {
 
     // Venus never throws: rethrow failures that are not HTTP responses.
     const code = res.errorCode === "TIMEOUT" || res.errorCode === "ABORTED" ? res.errorCode : undefined;
-    if (!res.ok && (code || !res.status)) {
+    // With retries, a network failure ends as RETRY_EXHAUSTED (status 503) and no body.
+    const unreachable = !res.status || (res.errorCode === "RETRY_EXHAUSTED" && res.data == null);
+    if (!res.ok && (code || unreachable)) {
       throw new FeedError(
         code ?? "NETWORK_ERROR",
         typeof res.error === "string" ? res.error : `Venus request to "${url}" failed.`,

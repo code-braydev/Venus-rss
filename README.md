@@ -197,17 +197,28 @@ const sync = discoverFromHtml(htmlString, "https://example.com");
 
 ### 6. Using with `@braydev/venus`
 
-`@braydev/venus-rss` has no HTTP client of its own (it uses native `fetch`). If you already use [`@braydev/venus`](https://github.com/code-braydev/venus-lib) for interceptors, retries, base URLs or metrics, plug it in with `venusFetcher`. It is duck-typed, so `@braydev/venus` is **not** a dependency of this package:
+`@braydev/venus-rss` has no HTTP client of its own (it uses native `fetch`). If you already use [`@braydev/venus`](https://github.com/code-braydev/Venus) (v3) for hooks, retries, default headers or metrics, plug it in with `venusFetcher`. It is duck-typed, so `@braydev/venus` is **not** a dependency of this package:
 
 ```ts
 import { getRss, discover, venusFetcher } from "@braydev/venus-rss";
 import { venus } from "@braydev/venus";
 
-const fetcher = venusFetcher(venus); // or venusFetcher(createClient({ ... }))
+const fetcher = venusFetcher(venus);
 
 const feed = await getRss("https://private-blog.com/feed.xml", { fetcher });
 const feeds = await discover("https://private-blog.com", { fetcher });
 ```
+
+With an independent client, use `createClient()` instead of `venus` (Venus v3 does not allow mixing both in one process):
+
+```ts
+import { createClient } from "@braydev/venus";
+
+const api = createClient({ headers: { Authorization: "Bearer token" }, retry: 2 });
+const feed = await getRss("https://private-blog.com/feed.xml", { fetcher: venusFetcher(api) });
+```
+
+> **`baseURL`:** a Venus scope with a `baseURL` only accepts relative paths. `getRss("/feed.xml", { fetcher })` works with it, but absolute URLs fail, and so does `discover()`, which needs an absolute URL to make a request. Use a scope without `baseURL` for those.
 
 ---
 
