@@ -53,11 +53,11 @@
     "fast-xml-parser": "^5.12.1"
   },
   "devDependencies": {
-    "@types/node": "^24.0.0",
-    "@vitest/coverage-v8": "^3.2.7",
-    "tsup": "^8.5.1",
-    "typescript": "^5.8.0",
-    "vitest": "^3.0.0"
+    "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
+    "tsup": "^9.0.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
   },
   "sideEffects": false,
   "engines": {
@@ -70,7 +70,7 @@
   "bugs": {
     "url": "https://github.com/code-braydev/Venus-rss/issues"
   },
-  "homepage": "https://github.com/code-braydev/Venus-rss#readme",
+  "homepage": "https://venusrss.braydev.xyz",
   "publishConfig": {
     "access": "public"
   }

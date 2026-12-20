@@ -6,7 +6,7 @@
 [![node](https://img.shields.io/node/v/@braydev/venus-rss)](package.json)
 [![license](https://img.shields.io/npm/l/@braydev/venus-rss)](LICENSE)
 
-**[Changelog](CHANGELOG.md)** · **[Contributing](CONTRIBUTING.md)** · **[Venus HTTP client](https://github.com/code-braydev/Venus)**
+**[Website and docs](https://venusrss.braydev.xyz)** · **[Changelog](CHANGELOG.md)** · **[Contributing](CONTRIBUTING.md)** · **[Venus HTTP client](https://github.com/code-braydev/Venus)**
 
 > **EN:** Read, build and discover RSS, Atom and JSON feeds with one small, typed API.
 >
